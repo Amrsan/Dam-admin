@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy admin to GitHub Pages
 
 on:
   push:
@@ -33,14 +33,13 @@ jobs:
       - name: Type check
         run: npm run lint
 
-      - name: Build static site
-        run: npm run build:pages
+      - name: Build admin console
+        run: npm run build:admin
         env:
-          # Project Pages URL: https://<owner>.github.io/Dammdot-dashboard/
-          VITE_BASE_PATH: /Dammdot-dashboard/
-          # Public browser configuration. Set these as repository variables
-          # (Settings -> Secrets and variables -> Actions -> Variables); when
-          # unset, the app falls back to the public defaults in src/services/supabase.ts.
+          # Project Pages URL: https://amrsan.github.io/Dam-admin/
+          # If the repo is renamed, or you move to admin.damdot.com, change this
+          # to the matching base ("/" for a domain root).
+          VITE_ADMIN_BASE: /Dam-admin/
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
@@ -50,7 +49,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist-admin
 
   deploy:
     needs: build
