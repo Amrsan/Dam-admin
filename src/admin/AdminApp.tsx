@@ -28,6 +28,20 @@ const normalize = (pathname: string) => {
   return path || '/admin';
 };
 
+/**
+ * An internal console route ('/admin/orders') as it should be held in state.
+ *
+ * navigate() already receives internal routes, so it must NOT go back through
+ * stripAdminBase: on a standalone deployment the public base is '/Dam-admin',
+ * so stripping '/admin/orders' found no base, fell back to '/admin', and every
+ * click left the view on the dashboard while only the URL changed.
+ */
+const toInternalPath = (route: string) => {
+  const clean = (route || '/').replace(/\/+$/, '') || '/';
+  if (clean === '/admin' || clean.startsWith('/admin/')) return clean;
+  return clean === '/' ? '/admin' : `/admin${clean}`;
+};
+
 const AdminShell: React.FC = () => {
   const [path, setPath] = useState<string>(() => normalize(window.location.pathname));
   const [searchParams, setSearchParams] = useState<URLSearchParams>(
@@ -78,7 +92,7 @@ const AdminShell: React.FC = () => {
     const publicUrl = toAdminPublicPath(url.pathname) + url.search;
     if (options?.replace) window.history.replaceState({ route: url.pathname }, '', publicUrl);
     else window.history.pushState({ route: url.pathname }, '', publicUrl);
-    setPath(normalize(url.pathname));
+    setPath(toInternalPath(url.pathname));
     setSearchParams(new URLSearchParams(url.search));
     window.scrollTo({ top: 0 });
   }, []);
