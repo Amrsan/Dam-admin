@@ -870,6 +870,19 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
           : 'The product was not created: the database rejected the change for this account.'
       );
     }
+    // The admin edits one row per product type (the listing, blood_type null), but
+    // the customer's option rows are the per-blood-type rows of the same type.
+    // Push the price to them so a single edit is enough and the storefront shows
+    // the same number on the card and inside the order flow.
+    if (id) {
+      const { error: priceError } = await supabase
+        .from('products')
+        .update({ price: input.price, updated_at: payload.updated_at })
+        .eq('product_type_id', (data as Product).product_type_id)
+        .not('blood_type', 'is', null);
+      if (priceError) console.warn('[admin] price propagation failed', priceError.message);
+    }
+
     await writeAuditLog(id ? 'product.updated' : 'product.created', 'product', data.id, { name, price: input.price });
     return data as Product;
   }
